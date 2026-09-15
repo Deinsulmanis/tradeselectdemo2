@@ -111,6 +111,8 @@
       background-size: 200% 100%;
       background-position: 30% 50%;
     }
+    /* background-clip:text can't paint SVG strokes — give line icons a solid silver instead */
+    .silver-text > svg { color: var(--silver-1); }
     .muted { color: var(--fg-1); }
     .dim   { color: var(--fg-2); }
 
@@ -353,6 +355,12 @@
       gap: 80px;
       align-items: center;
     }
+    /* Homepage hero: single centred column, no side panel */
+    .hero-inner--solo { grid-template-columns: 1fr; }
+    .hero-inner--solo .hero-left { max-width: 980px; margin: 0 auto; text-align: center; }
+    .hero-inner--solo .hero-sub { max-width: 66ch; margin-left: auto; margin-right: auto; }
+    .hero-inner--solo .hero-ctas,
+    .hero-inner--solo .hero-trust { justify-content: center; }
     .hero-left .eyebrow { margin-bottom: 28px; }
     .hero-headline {
       font-family: var(--font-display);
@@ -407,42 +415,6 @@
       border: 1px solid var(--hair);
       background: linear-gradient(180deg, #0E0E11 0%, #050505 100%);
       overflow: hidden;
-    }
-    .hero-art {
-      position: absolute; inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .hero-art svg {
-      width: 90%;
-      max-width: 520px;
-      height: auto;
-      filter: drop-shadow(0 30px 60px rgba(0,0,0,0.6));
-      animation: floatY 6s ease-in-out infinite;
-    }
-    @keyframes floatY {
-      0%,100% { transform: translateY(0); }
-      50% { transform: translateY(-12px); }
-    }
-    .hero-art-label {
-      position: absolute;
-      left: 24px; bottom: 24px; right: 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      font-size: 10px;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: var(--fg-2);
-    }
-    .hero-art-label .est {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: 14px;
-      letter-spacing: 0.02em;
-      color: var(--fg-1);
-      text-transform: none;
     }
 
     /* ── Marquee ──────────────────────────────────────────────── */
@@ -586,6 +558,11 @@
       letter-spacing: -0.04em;
       margin: 0;
     }
+    .why-stat-box .big.big-words {
+      font-size: clamp(52px, 5.4vw, 84px);
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+    }
     .why-stat-box .sub {
       font-family: var(--font-serif);
       font-style: italic;
@@ -720,20 +697,26 @@
     .gal-wide2  { grid-column: span 8; }
 
     /* ── Portfolio Masonry ────────────────────────────────────── */
+    /* Even tiles; a short last row centres instead of leaving a gap */
     .portfolio-masonry {
-      columns: 3;
-      column-gap: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
     }
     .pm-item {
-      break-inside: avoid;
-      margin-bottom: 12px;
+      flex: 0 0 calc((100% - 24px) / 3);
+      aspect-ratio: 4 / 3;
       overflow: hidden;
       position: relative;
       cursor: zoom-in;
       border: 1px solid var(--hair);
+      background: var(--bg-2);
     }
     .pm-item img {
       width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
       transition: transform 0.5s cubic-bezier(0.4,0,0.2,1), filter 0.5s ease;
       filter: brightness(0.9);
@@ -852,14 +835,14 @@
     }
 
     @media (max-width: 900px) {
-      .portfolio-masonry { columns: 2; column-gap: 8px; }
-      .pm-item { margin-bottom: 8px; }
+      .portfolio-masonry { gap: 8px; }
+      .pm-item { flex-basis: calc((100% - 8px) / 2); }
       .lb-img { max-width: 94vw; max-height: 78vh; }
       .lb-nav { padding: 10px 14px; min-height: 44px; min-width: 44px; }
     }
     @media (max-width: 600px) {
-      .portfolio-masonry { columns: 2; column-gap: 6px; }
-      .pm-item { margin-bottom: 6px; }
+      .portfolio-masonry { gap: 6px; }
+      .pm-item { flex-basis: calc((100% - 6px) / 2); }
       .gallery-toggle-btn { width: 100%; justify-content: center; padding: 16px 20px; }
       /* Lightbox: stack controls above/below image */
       .lb-img { max-width: 96vw; max-height: 72vh; }
@@ -870,8 +853,7 @@
       .lb-counter { bottom: 12px; font-size: 9px; }
     }
     @media (max-width: 420px) {
-      .portfolio-masonry { columns: 1; column-gap: 0; }
-      .pm-item { margin-bottom: 6px; }
+      .pm-item { flex-basis: 100%; }
     }
 
     /* ── Testimonials ─────────────────────────────────────────── */
@@ -958,6 +940,21 @@
     }
     .cta-strip p { color: var(--fg-1); max-width: 52ch; margin: 0 auto 40px; }
     .cta-strip .ctas { display: inline-flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .cta-strip .ctas.ctas--stack { flex-direction: column; align-items: center; gap: 28px; }
+    .cta-strip .cta-phone {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(36px, 4.8vw, 72px);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .cta-strip .cta-phone:focus-visible { outline: 2px solid var(--silver-1); outline-offset: 6px; }
+    @media (hover: hover) { .cta-strip .cta-phone:hover { opacity: 0.85; } }
+    @media (max-width: 600px) {
+      .cta-strip .cta-phone { font-size: clamp(30px, 9vw, 48px); }
+    }
 
     /* ── Contact ──────────────────────────────────────────────── */
     .contact { background: var(--bg-1); border-top: 1px solid var(--hair); }
@@ -1358,7 +1355,6 @@
       .hero { padding: 110px 0 60px; min-height: auto; }
       .hero-inner { grid-template-columns: 1fr; gap: 40px; }
       .hero-right { height: 320px; }
-      .hero-art-label { display: none; }
       .hero-headline { font-size: clamp(36px, 9vw, 64px); }
       .hero-sub { font-size: 16px; margin-bottom: 32px; }
       .hero-trust { margin-top: 36px; gap: 20px; }
@@ -1577,28 +1573,36 @@
       background: var(--silver-1);
       flex-shrink: 0;
     }
-    .quote-form-wrap { position: relative; }
+    /* Quote form — dark card in the site palette, framed like the stat boxes */
+    .quote-form-wrap {
+      position: relative;
+      border: 1px solid var(--hair);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 60%), var(--bg-2);
+      padding: 48px 44px;
+    }
+    .quote-form-eyebrow { margin-bottom: 4px; }
     .quote-form { display: grid; gap: 20px; }
     .quote-form .form-row { grid-template-columns: 1fr 1fr; gap: 20px; display: grid; }
     .form-group { display: flex; flex-direction: column; gap: 8px; }
     .form-label {
-      font-size: 10px;
-      letter-spacing: 0.28em;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
-      color: var(--fg-3);
+      color: var(--fg-2);
       font-family: var(--font-display);
     }
     .form-input {
       width: 100%;
-      background: var(--bg-2);
-      border: 1px solid var(--hair);
+      background-color: var(--bg-1);
+      border: 1px solid var(--hair-strong);
       border-radius: 2px;
       color: var(--fg-0);
       font-family: var(--font-display);
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 300;
       padding: 12px 16px;
-      transition: border-color 200ms, background 200ms;
+      transition: border-color 200ms, box-shadow 200ms;
       outline: none;
       appearance: none;
       -webkit-appearance: none;
@@ -1606,9 +1610,17 @@
     .form-input::placeholder { color: var(--fg-3); }
     .form-input:focus {
       border-color: var(--silver-2);
-      background: var(--bg-1);
+      box-shadow: 0 0 0 3px rgba(216,214,207,0.10);
     }
     .form-input option { background: var(--bg-2); color: var(--fg-0); }
+    select.form-input {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23C8C6C0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 44px;
+      cursor: pointer;
+    }
+    .quote-form .btn-silver:focus-visible { outline: 2px solid var(--silver-1); outline-offset: 3px; }
     textarea.form-input { resize: vertical; min-height: 120px; }
     .radio-group { display: flex; gap: 28px; flex-wrap: wrap; padding-top: 4px; }
     .radio-opt {
@@ -1616,7 +1628,7 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 15px;
       color: var(--fg-1);
     }
     .radio-opt input[type="radio"] {
@@ -1632,6 +1644,7 @@
       cursor: pointer;
     }
     .radio-opt input[type="radio"]:checked { border-color: var(--silver-1); }
+    .radio-opt input[type="radio"]:focus-visible { outline: 2px solid var(--silver-1); outline-offset: 2px; }
     .radio-opt input[type="radio"]:checked::after {
       content: '';
       position: absolute;
@@ -1645,9 +1658,9 @@
     #quote-success {
       position: absolute;
       inset: 0;
-      background: var(--bg-1);
-      border: 1px solid var(--hair);
-      border-radius: 3px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 60%), var(--bg-2);
+      color: var(--fg-0);
+      border-radius: 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1662,6 +1675,9 @@
     #quote-success .success-icon { margin-bottom: 28px; color: var(--silver-1); }
     #quote-success h3 { font-size: 22px; margin-bottom: 12px; }
     #quote-success p { color: var(--fg-2); font-size: 15px; max-width: 36ch; }
+    @media (max-width: 600px) {
+      .quote-form-wrap { padding: 32px 22px; }
+    }
 
     @media (max-width: 1100px) {
       .all-services-grid { grid-template-columns: repeat(3, 1fr); }
@@ -1830,17 +1846,11 @@
       filter: drop-shadow(0 0 24px rgba(216, 214, 207, 0.65)) drop-shadow(0 0 6px rgba(255,255,255,0.3));
     }
     .footer-logo-img { height: 58px; width: auto; display: block; }
-    .hero-logo-img {
-      width: 100%; max-width: 340px; height: auto; display: block;
-      margin: 0 auto;
-      filter: drop-shadow(0 0 48px rgba(200,195,180,0.18));
-    }
     @media (max-width: 980px) {
       .nav-logo-img { height: 88px; }
     }
     @media (max-width: 600px) {
       .nav-logo-img { height: 80px; }
-      .hero-logo-img { max-width: 220px; }
       .footer-logo-img { height: 44px; }
     }
 
